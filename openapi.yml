@@ -1,0 +1,107 @@
+openapi: 3.0.3
+info:
+  title: Student CRUD REST API
+  version: 1.0.0
+  description: REST API for managing students and checking service health.
+servers:
+  - url: http://localhost:3000
+    description: Local development server
+paths:
+  /healthcheck:
+    get:
+      summary: Healthcheck endpoint
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+  /api/v1/students:
+    get:
+      summary: Get all students
+      responses:
+        '200':
+          description: List of students
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  students:
+                    type: object
+                    additionalProperties:
+                      $ref: '#/components/schemas/StudentInput'
+    post:
+      summary: Add a new student
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Student'
+      responses:
+        '201':
+          description: Student created
+        '400':
+          description: Invalid or missing fields
+        '409':
+          description: Student already exists
+  /api/v1/students/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      summary: Get a student by ID
+      responses:
+        '200':
+          description: Student found
+        '404':
+          description: Student not found
+    put:
+      summary: Update an existing student
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StudentInput'
+      responses:
+        '200':
+          description: Student updated
+        '400':
+          description: Missing name
+        '404':
+          description: Student not found
+    delete:
+      summary: Delete a student record
+      responses:
+        '200':
+          description: Student deleted
+        '404':
+          description: Student not found
+components:
+  schemas:
+    StudentInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          example: Aarav Sharma
+    Student:
+      allOf:
+        - $ref: '#/components/schemas/StudentInput'
+        - type: object
+          required: [id]
+          properties:
+            id:
+              type: string
+              example: "1"

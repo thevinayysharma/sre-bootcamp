@@ -1,0 +1,29 @@
+SHELL := /bin/bash
+.PHONY: help install migrate test run clean
+
+# Load .env variables automatically if the file exists
+ifneq (,$(wildcard .env))
+	include .env
+	export
+endif
+
+DATABASE_URL ?= postgres://postgres:postgres@localhost:5432/students_db
+PORT ?= 3000
+
+help: ## Show available commands
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-10s %s\n", $$1, $$2}'
+
+install: ## Install Node.js dependencies
+	npm ci
+
+migrate: ## Run PostgreSQL schema migrations
+	DATABASE_URL="$(DATABASE_URL)" node src/db/migrate.js
+
+test: ## Run unit tests
+	NODE_ENV=test PORT="$(PORT)" node --test
+
+run: ## Start the Express server
+	PORT="$(PORT)" DATABASE_URL="$(DATABASE_URL)" node src/app.js
+
+clean: ## Remove build/test artifacts
+	rm -rf coverage
